@@ -1,0 +1,122 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  user
+  provider
+  admin
+}
+
+enum BookingStatus {
+  pending
+  accepted
+  completed
+  cancelled
+}
+
+enum PaymentMethod {
+  wave
+  orange_money
+  cash
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  failed
+  refunded
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  phone         String         @unique
+  email         String?        @unique
+  password      String
+  role          Role           @default(user)
+  createdAt     DateTime       @default(now())
+  provider      Provider?
+  bookings      Booking[]      @relation("UserBookings")
+  notifications Notification[]
+}
+
+model Provider {
+  id          String    @id @default(cuid())
+  userId      String    @unique
+  description String
+  services    String[]
+  location    String
+  rating      Float     @default(0)
+  verified    Boolean   @default(false)
+  user        User      @relation(fields: [userId], references: [id])
+  offerings   Service[]
+  bookings    Booking[] @relation("ProviderBookings")
+}
+
+model ServiceCategory {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  icon        String?
+  description String?
+  services    Service[]
+}
+
+model Service {
+  id          String          @id @default(cuid())
+  categoryId  String
+  providerId  String
+  title       String
+  price       Decimal         @db.Decimal(10, 2)
+  description String
+  category    ServiceCategory @relation(fields: [categoryId], references: [id])
+  provider    Provider        @relation(fields: [providerId], references: [id])
+  bookings    Booking[]
+}
+
+model Booking {
+  id          String        @id @default(cuid())
+  userId      String
+  providerId  String
+  serviceId   String
+  date        DateTime
+  status      BookingStatus @default(pending)
+  address     String
+  description String?
+  user        User          @relation("UserBookings", fields: [userId], references: [id])
+  provider    Provider      @relation("ProviderBookings", fields: [providerId], references: [id])
+  service     Service       @relation(fields: [serviceId], references: [id])
+  payment     Payment?
+  review      Review?
+}
+
+model Payment {
+  id        String        @id @default(cuid())
+  bookingId String        @unique
+  amount    Decimal       @db.Decimal(10, 2)
+  method    PaymentMethod
+  status    PaymentStatus @default(pending)
+  booking   Booking       @relation(fields: [bookingId], references: [id])
+}
+
+model Review {
+  id        String  @id @default(cuid())
+  bookingId String  @unique
+  rating    Int
+  comment   String?
+  booking   Booking @relation(fields: [bookingId], references: [id])
+}
+
+model Notification {
+  id      String   @id @default(cuid())
+  userId  String
+  type    String
+  message String
+  read    Boolean  @default(false)
+  user    User     @relation(fields: [userId], references: [id])
+}

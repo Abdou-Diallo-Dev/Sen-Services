@@ -1,0 +1,19 @@
+{
+  "name": "@senservices/database",
+  "private": true,
+  "version": "0.1.0",
+  "scripts": {
+    "prisma:generate": "prisma generate",
+    "prisma:migrate": "prisma migrate dev",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.json",
+    "lint": "echo 'No lint configured for database'"
+  },
+  "dependencies": {
+    "@prisma/client": "5.17.0"
+  },
+  "devDependencies": {
+    "prisma": "5.17.0",
+    "typescript": "5.5.4"
+  }
+}
