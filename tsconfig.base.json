@@ -1,0 +1,18 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "strict": true,
+    "skipLibCheck": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "baseUrl": ".",
+    "paths": {
+      "@senservices/ui": ["packages/ui/src"],
+      "@senservices/database": ["packages/database"],
+      "@senservices/auth": ["packages/auth/src"],
+      "@senservices/api": ["packages/api/src"]
+    }
+  }
+}
